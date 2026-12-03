@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus Lost & Found System - GreenSort Mobile</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f2f8f4',
+                            100: '#e1f0e4',
+                            200: '#c5e2cb',
+                            500: '#2d8a5a',
+                            600: '#1b6b43',
+                            700: '#0d5c3a', // Primary Forest Green
+                            800: '#0a492e',
+                            900: '#073a25',
+                        },
+                        cream: '#f8f9f5',
+                        tileYellow: '#fef3c7',
+                        tilePurple: '#f3e8ff',
+                        tileBlue: '#e0f2fe',
+                        tileGreen: '#dcfce7'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Phone Mockup Styling */
+        .phone-frame {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25), 0 0 0 12px #1f2937;
+        }
+        /* Custom scrollbar for mobile screen */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Subtle page transition animation */
+        .frame-slide {
+            animation: fadeIn 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 min-h-screen text-slate-800 font-sans flex flex-col items-center justify-center p-2 sm:p-6 select-none">
+
+    <!-- Main Container / Phone Mockup Shell -->
+    <main class="relative w-full max-w-[390px] h-[844px] bg-cream phone-frame rounded-[48px] overflow-hidden flex flex-col border-4 border-slate-700 my-auto">
+        
+        <!-- Mobile Status Bar -->
+        <div class="w-full bg-brand-700 text-white text-xs px-7 pt-3 pb-1 flex justify-between items-center z-50 shrink-0 select-none">
+            <span class="font-semibold tracking-tight text-[13px]">9:41</span>
+            <!-- iPhone Dynamic Island / Notch -->
+            <div class="w-24 h-4 bg-black rounded-full mx-auto -mt-1 shadow-inner"></div>
+            <div class="flex items-center gap-1.5 text-[11px]">
+                <i data-lucide="signal" class="w-3.5 h-3.5"></i>
+                <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
+                <i data-lucide="battery-charging" class="w-4 h-4"></i>
+            </div>
+        </div>
+
+        <!-- APP CONTENT AREA (Scrollable) -->
+        <div id="appContainer" class="flex-1 overflow-y-auto no-scrollbar relative flex flex-col bg-cream">
+
+            <!-- SIDEBAR OVERLAY & NAVIGATION MENU -->
+            <div id="sidebarOverlay" onclick="toggleSidebar()" class="hidden absolute inset-0 bg-slate-900/60 z-50 transition-opacity backdrop-blur-xs"></div>
+            <aside id="sidebarMenu" class="absolute top-0 left-0 bottom-0 w-64 bg-brand-800 text-white z-50 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-2xl">
+                <div>
+                    <!-- Sidebar Header -->
+                    <div class="p-5 bg-brand-900 flex items-center justify-between border-b border-brand-700">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 bg-brand-700 rounded-lg flex items-center justify-center text-white font-bold">
+                                <i data-lucide="search-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs text-white leading-tight">Campus Lost & Found</h3>
+                                <p class="text-[10px] text-brand-200">GreenSort Module Nav</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleSidebar()" class="text-brand-200 hover:text-white p-1 rounded-lg hover:bg-brand-800">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- User Profile Quick Card in Sidebar -->
+                    <div class="p-4 bg-brand-700/50 border-b border-brand-700/60 flex items-center gap-3">
+                        <div class="w-9 h-9 bg-brand-600 border border-brand-300/40 rounded-full flex items-center justify-center text-white font-bold text-xs">
+                            JD
+                        </div>
+                        <div class="overflow-hidden">
+                            <h4 class="font-bold text-xs text-white truncate">Juan Dela Cruz</h4>
+                            <span class="text-[10px] text-brand-200 block truncate">2026-0811 • Student</span>
+                        </div>
+                    </div>
+
+                    <!-- Module Nav Links -->
+                    <nav class="p-3 space-y-1 text-xs">
+                        <p class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-300">Modules</p>
+
+                        <button onclick="sidebarNavigate('frame', 2)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="home" class="w-4 h-4 text-brand-300"></i>
+                            <span>Dashboard</span>
+                        </button>
+
+                        <button onclick="sidebarNavigate('frame', 3)" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="backpack" class="w-4 h-4 text-brand-300"></i>
+                            <span>Report Lost Item</span>
+                        </button>
+
+                        <button onclick="sidebarNavigate('modal', 'found')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="smartphone" class="w-4 h-4 text-brand-300"></i>
+                            <span>Report Found Item</span>
+                        </button>
+
+                        <button onclick="sidebarNavigate('tab', 'requests')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="file-text" class="w-4 h-4 text-brand-300"></i>
+                            <span>My Requests</span>
+                        </button>
+
+                        <button onclick="sidebarNavigate('tab', 'notifications')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left justify-between">
+                            <div class="flex items-center gap-3">
+                                <i data-lucide="bell" class="w-4 h-4 text-brand-300"></i>
+                                <span>Notifications</span>
+                            </div>
+                            <span class="bg-red-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">2</span>
+                        </button>
+
+                        <button onclick="sidebarNavigate('tab', 'profile')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="user" class="w-4 h-4 text-brand-300"></i>
+                            <span>Profile</span>
+                        </button>
+
+                        <p class="px-3 pt-3 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-300">Preferences</p>
+
+                        <button onclick="openSettingsModal()" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-brand-700 text-brand-100 hover:text-white font-medium transition text-left">
+                            <i data-lucide="settings" class="w-4 h-4 text-brand-300"></i>
+                            <span>Settings</span>
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Sidebar Footer -->
+                <div class="p-3 border-t border-brand-700 bg-brand-900/40">
+                    <button onclick="sidebarNavigate('frame', 1)" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 border border-red-400/30 font-semibold text-xs transition">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>Log Out</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- FRAME 1: LOGIN / WELCOME SCREEN -->
+            <section id="frame1" class="frame-slide flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-cream via-cream to-brand-50 min-h-full">
+                <div class="pt-6 flex flex-col items-center text-center">
+                    <div class="w-16 h-16 bg-brand-700 rounded-2xl flex items-center justify-center text-white shadow-lg mb-4 ring-4 ring-brand-100">
+                        <i data-lucide="search-check" class="w-10 h-10"></i>
+                    </div>
+                    <h1 class="text-2xl font-black text-brand-700 tracking-tight">Campus<br>Lost & Found</h1>
+                    <p class="text-sm font-medium text-brand-600 mt-1">Find What Matters</p>
+                </div>
+
+                <!-- Form -->
+                <div class="w-full space-y-4 my-auto pt-4">
+                    <div id="loginError" class="hidden text-xs bg-red-100 border border-red-300 text-red-700 px-3 py-2 rounded-xl flex items-center gap-2">
+                        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-600"></i>
+                        <span id="loginErrorMsg">Please enter both Student Number and Password.</span>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Student Number</label>
+                        <div class="relative">
+                            <i data-lucide="user" class="w-5 h-5 text-brand-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="studentNum" placeholder="2024-10492" value="2026-0811"
+                                class="w-full text-sm pl-11 pr-4 py-3 bg-white border border-brand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-700 transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                        <div class="relative">
+                            <i data-lucide="lock" class="w-5 h-5 text-brand-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="password" id="password" placeholder="••••••••" value="password123"
+                                class="w-full text-sm pl-11 pr-10 py-3 bg-white border border-brand-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-700 transition">
+                            <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="eye" id="eyeIcon" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="handleLogin()" class="w-full bg-brand-700 hover:bg-brand-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 text-base">
+                        <span>Login</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+
+                    <div class="text-center pt-2">
+                        <button onclick="showToast('Account registration is managed by Campus Admin')" class="text-xs font-bold text-brand-700 hover:underline">
+                            Create an Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bottom Decorative Wave Canvas graphic -->
+                <div class="w-full pt-4 pb-2 text-center text-[10px] text-slate-400">
+                    <div class="h-12 w-full bg-brand-100/60 rounded-t-3xl -mb-6"></div>
+                    Campus Safety & Student Services Portal
+                </div>
+            </section>
+
+            <!-- FRAME 2: DASHBOARD / MAIN SCREEN -->
+            <section id="frame2" class="frame-slide hidden flex-1 flex flex-col pb-16 bg-slate-50">
+                <!-- App Top Header -->
+                <div class="bg-brand-700 text-white p-5 pt-3 rounded-b-3xl shadow-md">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-3">
+                            <button onclick="toggleSidebar()" class="text-white hover:opacity-80 p-1">
+                                <i data-lucide="menu" class="w-6 h-6"></i>
+                            </button>
+                            <div>
+                                <p class="text-[11px] text-brand-100 font-medium">Welcome back,</p>
+                                <h2 class="text-lg font-bold leading-tight">Juan Dela Cruz!</h2>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 bg-brand-600 border-2 border-brand-200 rounded-full flex items-center justify-center text-white font-bold shadow-inner">
+                            <i data-lucide="user-check" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid Content -->
+                <div class="p-4 space-y-4">
+                    <!-- Quick Actions Grid (2x2) -->
+                    <div class="grid grid-cols-2 gap-3.5">
+                        <!-- 1. Report Lost Item -->
+                        <button onclick="goToFrame(3)" class="bg-tileGreen hover:bg-emerald-200 border border-emerald-300 p-4 rounded-2xl shadow-sm text-left flex flex-col justify-between h-32 transition hover:-translate-y-0.5">
+                            <div class="w-10 h-10 bg-white/90 rounded-xl flex items-center justify-center text-brand-700 shadow-sm">
+                                <i data-lucide="briefcase" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-brand-900 text-sm leading-tight">Report Lost Item</span>
+                                <span class="text-[10px] text-brand-700 mt-0.5 block">File missing belonging</span>
+                            </div>
+                        </button>
+
+                        <!-- 2. Report Found Item -->
+                        <button onclick="triggerReportFoundModal()" class="bg-tileYellow hover:bg-amber-200 border border-amber-300 p-4 rounded-2xl shadow-sm text-left flex flex-col justify-between h-32 transition hover:-translate-y-0.5">
+                            <div class="w-10 h-10 bg-white/90 rounded-xl flex items-center justify-center text-amber-700 shadow-sm">
+                                <i data-lucide="smartphone" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-amber-950 text-sm leading-tight">Report Found Item</span>
+                                <span class="text-[10px] text-amber-800 mt-0.5 block">Turn in discovered item</span>
+                            </div>
+                        </button>
+
+                        <!-- 3. My Requests -->
+                        <button onclick="switchTab('requests')" class="bg-tilePurple hover:bg-purple-200 border border-purple-300 p-4 rounded-2xl shadow-sm text-left flex flex-col justify-between h-32 transition hover:-translate-y-0.5">
+                            <div class="w-10 h-10 bg-white/90 rounded-xl flex items-center justify-center text-purple-700 shadow-sm">
+                                <i data-lucide="search" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-purple-950 text-sm leading-tight">My Requests</span>
+                                <span class="text-[10px] text-purple-800 mt-0.5 block">Track your filings</span>
+                            </div>
+                        </button>
+
+                        <!-- 4. Notifications -->
+                        <button onclick="switchTab('notifications')" class="bg-tileBlue hover:bg-sky-200 border border-sky-300 p-4 rounded-2xl shadow-sm text-left flex flex-col justify-between h-32 transition hover:-translate-y-0.5 relative">
+                            <span class="absolute top-3 right-3 w-2.5 h-2.5 bg-red-500 rounded-full"></span>
+                            <div class="w-10 h-10 bg-white/90 rounded-xl flex items-center justify-center text-sky-700 shadow-sm">
+                                <i data-lucide="bell" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-sky-950 text-sm leading-tight">Notifications</span>
+                                <span class="text-[10px] text-sky-800 mt-0.5 block">Match updates & news</span>
+                            </div>
+                        </button>
+                    </div>
+
+                    <!-- Announcements Card -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <h3 class="font-bold text-sm text-slate-800 mb-2 flex items-center gap-2">
+                            <i data-lucide="megaphone" class="w-4 h-4 text-brand-700"></i>
+                            Announcements
+                        </h3>
+                        <div class="bg-slate-50 border border-dashed border-slate-300 p-4 rounded-xl text-center">
+                            <i data-lucide="volume-x" class="w-6 h-6 text-slate-400 mx-auto mb-1"></i>
+                            <p class="text-xs text-slate-500 font-medium">No new announcements at the moment.</p>
+                        </div>
+                    </div>
+
+                    <!-- Active User Reports Section -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-sm text-slate-800">Recent Reported Items</h3>
+                            <button onclick="switchTab('requests')" class="text-xs font-semibold text-brand-700">View All</button>
+                        </div>
+                        <div id="dashboardRecentList" class="space-y-2">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FRAME 3: SELECT LOST ITEM TYPE -->
+            <section id="frame3" class="frame-slide hidden flex-1 flex flex-col justify-between p-4 bg-slate-50">
+                <div>
+                    <!-- Frame Header -->
+                    <div class="bg-brand-700 text-white p-3 -mx-4 -mt-4 mb-4 flex items-center justify-between shadow-md">
+                        <button onclick="goToFrame(2)" class="p-1 hover:bg-brand-800 rounded-lg">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                        </button>
+                        <h2 class="font-bold text-base">Report Lost</h2>
+                        <div class="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
+                            <i data-lucide="backpack" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Step Progress Indicator -->
+                    <div class="mb-5 px-1">
+                        <div class="flex justify-between text-[11px] font-bold text-brand-700 mb-1">
+                            <span>Step 1 of 4</span>
+                            <span>Category</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-brand-700 h-full w-1/4 rounded-full transition-all"></div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-base font-bold text-slate-800 mb-3">What type of item?</h3>
+
+                    <!-- Category Options -->
+                    <div class="space-y-3">
+                        <div id="cat-backpack" onclick="selectCategory('Backpack', 'Bag', 'cat-backpack')" 
+                            class="cat-option bg-white p-3.5 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-500 flex items-center justify-between transition shadow-sm">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center text-brand-700">
+                                    <i data-lucide="backpack" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Backpack</h4>
+                                    <p class="text-xs text-slate-500">(e.g., bag, school bag, etc.)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+
+                        <div id="cat-cellphone" onclick="selectCategory('Cellphone', 'Cellphone', 'cat-cellphone')" 
+                            class="cat-option bg-white p-3.5 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-500 flex items-center justify-between transition shadow-sm">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-sky-100 rounded-xl flex items-center justify-center text-sky-700">
+                                    <i data-lucide="smartphone" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Cellphone</h4>
+                                    <p class="text-xs text-slate-500">(e.g., phone, tablet, etc.)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+
+                        <div id="cat-others" onclick="selectCategory('Others', 'Electronics', 'cat-others')" 
+                            class="cat-option bg-white p-3.5 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-500 flex items-center justify-between transition shadow-sm">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-700">
+                                    <i data-lucide="more-horizontal" class="w-6 h-6"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">Others</h4>
+                                    <p class="text-xs text-slate-500">(e.g., books, gadgets, etc.)</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Action -->
+                <div class="pt-6 pb-2">
+                    <button id="frame3NextBtn" onclick="goToFrame(4)" disabled 
+                        class="w-full bg-slate-300 text-slate-500 font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-not-allowed">
+                        <span>Next</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FRAME 4: ADD PHOTO -->
+            <section id="frame4" class="frame-slide hidden flex-1 flex flex-col justify-between p-4 bg-slate-50">
+                <div>
+                    <!-- Header -->
+                    <div class="bg-brand-700 text-white p-3 -mx-4 -mt-4 mb-4 flex items-center justify-between shadow-md">
+                        <button onclick="goToFrame(3)" class="p-1 hover:bg-brand-800 rounded-lg">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                        </button>
+                        <h2 class="font-bold text-base">Add Photo</h2>
+                        <div class="w-8 h-8 bg-brand-600 rounded-full flex items-center justify-center">
+                            <i data-lucide="user" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Step Indicator -->
+                    <div class="mb-5 px-1">
+                        <div class="flex justify-between text-[11px] font-bold text-brand-700 mb-1">
+                            <span>Step 2 of 4</span>
+                            <span>Item Image</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-brand-700 h-full w-2/4 rounded-full transition-all"></div>
+                        </div>
+                    </div>
+
+                    <!-- Upload Action Area -->
+                    <div id="uploadPrompt" class="bg-white border-2 border-dashed border-brand-300 rounded-2xl p-6 text-center shadow-sm">
+                        <div class="w-16 h-16 bg-brand-50 rounded-full flex items-center justify-center text-brand-700 mx-auto mb-3">
+                            <i data-lucide="camera" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-800 text-sm mb-1">Take a Photo</h3>
+                        <p class="text-xs text-slate-500 mb-4">or Choose from Gallery</p>
+
+                        <label class="inline-flex items-center gap-2 bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer shadow-sm transition">
+                            <i data-lucide="upload" class="w-4 h-4"></i>
+                            <span>Upload Image</span>
+                            <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)" class="hidden">
+                        </label>
+                    </div>
+
+                    <!-- Image Preview Area -->
+                    <div id="previewContainer" class="mt-4 relative bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center">
+                        <p class="text-[11px] font-bold text-slate-500 self-start mb-2">Photo Preview:</p>
+                        <div class="relative w-48 h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
+                            <img id="photoPreview" src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&auto=format&fit=crop&q=80" 
+                                alt="Item photo" class="w-full h-full object-cover">
+                            <button onclick="removeImage()" class="absolute top-2 right-2 bg-brand-700 hover:bg-red-600 text-white p-1.5 rounded-full shadow-lg transition">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Action Button -->
+                <div class="pt-6 pb-2">
+                    <button onclick="goToFrame(5)" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>Next</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FRAME 5: ITEM DETAILS -->
+            <section id="frame5" class="frame-slide hidden flex-1 flex flex-col justify-between p-4 bg-slate-50">
+                <div>
+                    <!-- Header -->
+                    <div class="bg-brand-700 text-white p-3 -mx-4 -mt-4 mb-3 flex items-center justify-between shadow-md">
+                        <button onclick="goToFrame(4)" class="p-1 hover:bg-brand-800 rounded-lg">
+                            <i data-lucide="arrow-left" class="w-6 h-6"></i>
+                        </button>
+                        <h2 class="font-bold text-base">Item Details</h2>
+                        <div class="w-8 h-8 bg-brand-600 rounded-full flex items-center justify-center">
+                            <i data-lucide="file-text" class="w-5 h-5 text-white"></i>
+                        </div>
+                    </div>
+
+                    <!-- Step Indicator -->
+                    <div class="mb-4 px-1">
+                        <div class="flex justify-between text-[11px] font-bold text-brand-700 mb-1">
+                            <span>Step 3 of 4</span>
+                            <span>Description & Location</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                            <div class="bg-brand-700 h-full w-3/4 rounded-full transition-all"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Item Name</label>
+                            <input type="text" id="itemNameInput" value="Black Targus Laptop Backpack"
+                                class="w-full text-xs px-3 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-700 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Location Lost</label>
+                            <select id="itemLocationInput" class="w-full text-xs px-3 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-700 focus:outline-none">
+                                <option>IT Building, 2nd Floor Lobby</option>
+                                <option>University Library - Main Reading Area</option>
+                                <option>Student Center Cafeteria</option>
+                                <option>Gymnasium / Covered Court</option>
+                                <option>Academic Building Hallway</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Date & Time Lost</label>
+                            <input type="date" id="itemDateInput" value="2026-11-17"
+                                class="w-full text-xs px-3 py-2.5 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-700 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Detailed Description</label>
+                            <textarea id="itemDescInput" rows="3" 
+                                class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-brand-700 focus:outline-none">Black backpack with red zippers, contains a 15-inch Dell laptop and programming notebooks.</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 pb-2">
+                    <button onclick="goToFrame(6)" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3.5 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+                        <span>Review & Submit</span>
+                        <i data-lucide="check-circle" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- FRAME 6: SUBMISSION SUCCESS & CONFIRMATION -->
+            <section id="frame6" class="frame-slide hidden flex-1 flex flex-col justify-between p-6 bg-slate-50 text-center">
+                <div class="my-auto space-y-4">
+                    <div class="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center text-brand-700 mx-auto shadow-inner ring-8 ring-emerald-50">
+                        <i data-lucide="check" class="w-10 h-10 stroke-[3]"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold text-slate-800">Report Successfully Filed!</h2>
+                        <p class="text-xs text-slate-500 mt-1">Your lost item report has been logged into the GreenSort system repository.</p>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 text-left shadow-sm space-y-2 text-xs">
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Tracking Reference:</span>
+                            <span class="font-bold text-brand-700">#GS-2026-8841</span>
+                        </div>
+                        <div class="flex justify-between border-b border-slate-100 pb-1.5">
+                            <span class="text-slate-500">Category:</span>
+                            <span id="summaryCat" class="font-semibold text-slate-800">Backpack</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-500">Status:</span>
+                            <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold text-[10px]">Pending Verification</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 pb-2 space-y-2">
+                    <button onclick="submitNewReport()" class="w-full bg-brand-700 hover:bg-brand-800 text-white font-bold py-3.5 rounded-xl shadow-md transition">
+                        View in My Requests
+                    </button>
+                    <button onclick="goToFrame(2)" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 rounded-xl transition text-xs">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </section>
+
+            <!-- TABS CONTAINER (Requests, Notifications, Profile) -->
+            <section id="tabContainer" class="frame-slide hidden flex-1 flex flex-col bg-slate-50 pb-16">
+                <!-- Dynamic Header -->
+                <div class="bg-brand-700 text-white p-4 flex items-center justify-between shadow-md">
+                    <button onclick="goToFrame(2)" class="text-white hover:opacity-80 p-1">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <h2 id="tabTitle" class="font-bold text-base">My Requests</h2>
+                    <div class="w-6"></div>
+                </div>
+
+                <!-- Tab Body Content -->
+                <div id="tabBody" class="p-4 flex-1 overflow-y-auto space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- BOTTOM NAVIGATION BAR (Visible on Dashboard and Tabs) -->
+            <nav id="bottomNav" class="hidden absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200 px-6 py-2.5 flex justify-between items-center z-40 shadow-lg">
+                <button onclick="goToFrame(2)" class="flex flex-col items-center text-brand-700 hover:text-brand-800 transition">
+                    <i data-lucide="home" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-bold mt-0.5">Home</span>
+                </button>
+                <button onclick="goToFrame(3)" class="flex flex-col items-center text-slate-400 hover:text-brand-700 transition">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Report</span>
+                </button>
+                <button onclick="switchTab('requests')" class="flex flex-col items-center text-slate-400 hover:text-brand-700 transition">
+                    <i data-lucide="file-text" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Requests</span>
+                </button>
+                <button onclick="switchTab('notifications')" class="flex flex-col items-center text-slate-400 hover:text-brand-700 transition relative">
+                    <span class="absolute -top-0.5 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    <i data-lucide="bell" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Alerts</span>
+                </button>
+                <button onclick="switchTab('profile')" class="flex flex-col items-center text-slate-400 hover:text-brand-700 transition">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                    <span class="text-[10px] font-medium mt-0.5">Profile</span>
+                </button>
+            </nav>
+
+        </div>
+
+        <!-- Toast Notification Pop-up -->
+        <div id="toastNotification" class="absolute bottom-20 left-1/2 -translate-x-1/2 bg-slate-900/95 text-white text-xs px-4 py-2.5 rounded-xl shadow-xl z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center gap-2 border border-slate-700">
+            <i data-lucide="info" class="w-4 h-4 text-brand-400 shrink-0"></i>
+            <span id="toastMsg">Action completed successfully</span>
+        </div>
+
+    </main>
+
+    <!-- JavaScript Prototype Logic -->
+    <script>
+        // Global State
+        let currentFrame = 1;
+        let selectedCategory = '';
+        let selectedType = 'Backpack';
+        let recentItems = [
+            { id: '#GS-2026-8841', name: 'Black Targus Laptop Backpack', date: 'Nov 17, 2026', status: 'Pending Verification', color: 'amber' },
+            { id: '#GS-2026-8512', name: 'iPhone 13 (Blue Case)', date: 'Oct 29, 2026', status: 'Matched & Claimed', color: 'emerald' }
+        ];
+
+        // Initialize Lucide Icons on load
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderDashboardRecent();
+        });
+
+        // Show Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMsg').innerText = message;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        // Password Visibility Toggle
+        function togglePasswordVisibility() {
+            const pwd = document.getElementById('password');
+            const eye = document.getElementById('eyeIcon');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                eye.setAttribute('data-lucide', 'eye-off');
+            } else {
+                pwd.type = 'password';
+                eye.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        // Login Handler with validation feedback
+        function handleLogin() {
+            const sNum = document.getElementById('studentNum').value.trim();
+            const pwd = document.getElementById('password').value.trim();
+            const errDiv = document.getElementById('loginError');
+
+            if (!sNum || !pwd) {
+                errDiv.classList.remove('hidden');
+                document.getElementById('loginErrorMsg').innerText = "Please provide both Student Number and Password.";
+                return;
+            }
+            errDiv.classList.add('hidden');
+            showToast('Login successful! Welcome Juan.');
+            goToFrame(2);
+        }
+
+        // Frame Navigation Controller
+        function goToFrame(frameNum) {
+            // Hide all frames & tab container
+            for (let i = 1; i <= 6; i++) {
+                const el = document.getElementById(`frame${i}`);
+                if (el) el.classList.add('hidden');
+            }
+            document.getElementById('tabContainer').classList.add('hidden');
+
+            // Show requested frame
+            const target = document.getElementById(`frame${frameNum}`);
+            if (target) {
+                target.classList.remove('hidden');
+                currentFrame = frameNum;
+            }
+
+            // Toggle Bottom Nav visibility (visible only on frame 2 & tabs)
+            const bottomNav = document.getElementById('bottomNav');
+            if (frameNum === 2) {
+                bottomNav.classList.remove('hidden');
+            } else {
+                bottomNav.classList.add('hidden');
+            }
+
+            // Close sidebar if open
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+
+            lucide.createIcons();
+        }
+
+        // Sidebar Navigation
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebarMenu');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function sidebarNavigate(type, target) {
+            toggleSidebar();
+            if (type === 'frame') {
+                goToFrame(target);
+            } else if (type === 'modal') {
+                showToast('Opening Found Item reporting module...');
+                goToFrame(3);
+            } else if (type === 'tab') {
+                switchTab(target);
+            }
+        }
+
+        // Category Selection on Frame 3
+        function selectCategory(categoryName, typeTag, elementId) {
+            selectedCategory = categoryName;
+            selectedType = typeTag;
+
+            // Remove active highlight from all options
+            document.querySelectorAll('.cat-option').forEach(el => {
+                el.classList.remove('border-brand-700', 'bg-brand-50');
+                el.classList.add('border-slate-200', 'bg-white');
+            });
+
+            // Highlight selected
+            const sel = document.getElementById(elementId);
+            if (sel) {
+                sel.classList.remove('border-slate-200', 'bg-white');
+                sel.classList.add('border-brand-700', 'bg-brand-50');
+            }
+
+            // Enable Next Button
+            const nextBtn = document.getElementById('frame3NextBtn');
+            nextBtn.removeAttribute('disabled');
+            nextBtn.classList.remove('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+            nextBtn.classList.add('bg-brand-700', 'hover:bg-brand-800', 'text-white');
+
+            // Update summary category on frame 6
+            const summaryCatEl = document.getElementById('summaryCat');
+            if (summaryCatEl) summaryCatEl.innerText = categoryName;
+        }
+
+        // Image Upload Simulation
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('photoPreview').src = e.target.result;
+                    showToast('Photo successfully attached!');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removeImage() {
+            document.getElementById('photoPreview').src = 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=400&auto=format&fit=crop&q=80';
+            showToast('Photo removed.');
+        }
+
+        function triggerReportFoundModal() {
+            showToast('Switching to Found Item registry mode.');
+            goToFrame(3);
+        }
+
+        function openSettingsModal() {
+            toggleSidebar();
+            showToast('Opening GreenSort app settings...');
+        }
+
+        // Submit Report
+        function submitNewReport() {
+            const itemName = document.getElementById('itemNameInput').value || 'Unnamed Item';
+            recentItems.unshift({
+                id: '#GS-2026-' + Math.floor(1000 + Math.random() * 9000),
+                name: itemName,
+                date: 'Nov 17, 2026',
+                status: 'Pending Verification',
+                color: 'amber'
+            });
+            renderDashboardRecent();
+            showToast('Report successfully submitted!');
+            switchTab('requests');
+        }
+
+        // Render Dashboard Recent Items
+        function renderDashboardRecent() {
+            const container = document.getElementById('dashboardRecentList');
+            if (!container) return;
+            container.innerHTML = '';
+            recentItems.slice(0, 2).forEach(item => {
+                container.innerHTML += `
+                    <div class="flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-xl">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 bg-brand-100 rounded-lg flex items-center justify-center text-brand-700 font-bold text-xs">
+                                <i data-lucide="backpack" class="w-4 h-4"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-xs text-slate-800">${item.name}</h4>
+                                <span class="text-[10px] text-slate-500">${item.id} • ${item.date}</span>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 bg-${item.color}-100 text-${item.color}-800 rounded-full">${item.status}</span>
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        // Tab Switcher (Requests, Notifications, Profile)
+        function switchTab(tabName) {
+            // Hide frames
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`frame${i}`).classList.add('hidden');
+            }
+
+            const tabContainer = document.getElementById('tabContainer');
+            const tabTitle = document.getElementById('tabTitle');
+            const tabBody = document.getElementById('tabBody');
+            const bottomNav = document.getElementById('bottomNav');
+
+            tabContainer.classList.remove('hidden');
+            bottomNav.classList.remove('hidden');
+
+            if (tabName === 'requests') {
+                tabTitle.innerText = "My Filed Requests";
+                let html = '';
+                recentItems.forEach(item => {
+                    html += `
+                        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm space-y-2">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-bold text-brand-700">${item.id}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 bg-${item.color}-100 text-${item.color}-800 rounded-full">${item.status}</span>
+                            </div>
+                            <h4 class="font-bold text-xs text-slate-800">${item.name}</h4>
+                            <p class="text-[11px] text-slate-500">Filed on ${item.date} at Cavite State University Campus.</p>
+                        </div>
+                    `;
+                });
+                tabBody.innerHTML = html;
+            } else if (tabName === 'notifications') {
+                tabTitle.innerText = "System Notifications";
+                tabBody.innerHTML = `
+                    <div class="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-brand-900 flex items-center gap-1.5">
+                                <i data-lucide="bell-ring" class="w-3.5 h-3.5 text-brand-700"></i> Potential Match Found
+                            </span>
+                            <span class="text-[9px] text-slate-400">10m ago</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">An item matching your description ("Laptop Backpack") was turned in at the Student Affairs Office.</p>
+                    </div>
+                    <div class="bg-white border border-slate-200 p-3.5 rounded-xl space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-xs text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="info" class="w-3.5 h-3.5 text-brand-700"></i> Report Verified
+                            </span>
+                            <span class="text-[9px] text-slate-400">2d ago</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">Your iPhone 13 found report #GS-2026-8512 has been successfully verified.</p>
+                    </div>
+                `;
+            } else if (tabName === 'profile') {
+                tabTitle.innerText = "Student Profile";
+                tabBody.innerHTML = `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 text-center space-y-3 shadow-sm">
+                        <div class="w-16 h-16 bg-brand-700 text-white font-bold text-xl rounded-full flex items-center justify-center mx-auto shadow-inner">
+                            JD
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-800">Juan Dela Cruz</h3>
+                            <p class="text-xs text-slate-500">2026-0811 • College of Information Technology</p>
+                        </div>
+                        <div class="text-left pt-2 border-t border-slate-100 space-y-2 text-xs">
+                            <div class="flex justify-between"><span class="text-slate-500">Email:</span><span class="font-medium text-slate-800">juandelacruz@cvsu.edu.ph</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Campus:</span><span class="font-medium text-slate-800">Cavite State University</span></div>
+                            <div class="flex justify-between"><span class="text-slate-500">Total Filings:</span><span class="font-medium text-brand-700">2 Reports</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
